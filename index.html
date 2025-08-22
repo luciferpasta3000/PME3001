@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hardcore Pizza Express 3000</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#001122">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pizza Express 3000">
+    <meta name="description" content="Hardcore Pizza Express 3000 - Survive the chaos in space!">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', monospace;
+            background: #000;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+        }
+        
+        canvas {
+            display: block;
+            background: linear-gradient(45deg, #001122, #003355);
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            touch-action: none;
+        }
+        
+        .ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #001122, #003355);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: all;
+        }
+        
+        .title {
+            font-size: 24px;
+            color: #ff0080;
+            text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080;
+            margin-bottom: 40px;
+            animation: glow 2s ease-in-out infinite alternate;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080; }
+            to { text-shadow: 0 0 20px #ff0080, 0 0 30px #ff0080, 0 0 40px #ff0080; }
+        }
+        
+        .button {
+            background: #333;
+            color: #fff;
+            border: 2px solid #666;
+            padding: 15px 30px;
+            margin: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.1s;
+            text-transform: uppercase;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        .button:hover {
+            background: #555;
+        }
+        
+        .button:active {
+            transform: scale(0.95);
+            background: #ff0080;
+            border-color: #ff0080;
+        }
+        
+        .timer {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: #ff0000;
+            font-size: 20px;
+            text-shadow: 0 0 5px #ff0000;
+            pointer-events: none;
+        }
+        
+        .best-score {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #ffff00;
+            font-size: 16px;
+            text-shadow: 0 0 5px #ffff00;
+            pointer-events: none;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000;
+            animation: pulse 0.5s ease-in-out infinite alternate;
+            pointer-events: none;
+            text-align: center;
+        }
+        
+        .detailed-score {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 16px;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            pointer-events: none;
+            text-align: center;
+        }
+        
+        @keyframes pulse {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+        
+        .calc-game {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: all;
+        }
+        
+        .calc-question {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .calc-input {
+            color: #ff0080;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .calc-keypad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            max-width: 300px;
+        }
+        
+        .calc-key {
+            background: #333;
+            color: #fff;
+            border: 2px solid #666;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.1s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        .calc-key:active {
+            transform: scale(0.9);
+            background: #ff0080;
+        }
+        
+        .scores-page, .help-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #001122, #003355);
+            display: flex;
+            flex-direction: column;
+            pointer-events: all;
+            color: #fff;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .scores-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .scores-title {
+            color: #ff0080;
+            font-size: 18px;
+            margin: 0;
+        }
+        
+        .scores-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .scores-list {
+            flex: 1;
+            text-align: center;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 10px;
+            border: 2px solid #333;
+            background: rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            max-height: calc(100vh - 200px);
+        }
+        
+        .scores-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .scores-list::-webkit-scrollbar-track {
+            background: #333;
+        }
+        
+        .scores-list::-webkit-scrollbar-thumb {
+            background: #ff0080;
+            border-radius: 4px;
+        }
+        
+        .scores-list::-webkit-scrollbar-thumb:hover {
+            background: #ff44aa;
+        }
+        
+        .score-item {
+            margin: 8px 0;
+            font-size: 12px;
+            padding: 5px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .score-item:last-child {
+            border-bottom: none;
+        }
+        
+        .back-btn {
+            align-self: flex-start;
+            margin: 0;
+        }
+        
+        .avg-survival {
+            text-align: center;
+            margin: 10px 0;
+            color: #00ff00;
+            font-size: 14px;
+        }
+        
+        .install-prompt {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 0, 128, 0.2);
+            border: 2px solid #ff0080;
+            color: #ff0080;
+            padding: 5px 10px;
+            font-size: 10px;
+            cursor: pointer;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .install-prompt:active {
+            background: rgba(255, 0, 128, 0.4);
+        }
+        
+        .offline-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            font-size: 10px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .title { font-size: 16px; }
+            .button { font-size: 12px; padding: 12px 24px; }
+            .calc-question { font-size: 14px; }
+            .timer { font-size: 16px; bottom: 10px; right: 10px; }
+            .best-score { font-size: 12px; bottom: 10px; left: 10px; }
+            .game-over { font-size: 24px; }
+            .detailed-score { font-size: 14px; }
+        }
+        
+        @media (orientation: portrait) {
+            .title { font-size: 14px; margin-bottom: 20px; }
+            .button { font-size: 10px; padding: 10px 20px; margin: 5px; }
+            .calc-keypad { max-width: 250px; gap: 8px; }
+        }
+        
+        /* PWA Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #001122, #003355);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .splash-logo {
+            width: 128px;
+            height: 128px;
+            background: #ff0080;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .splash-text {
+            color: #ff0080;
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-logo">🍕</div>
+        <div class="splash-text">LOADING<br>PIZZA EXPRESS 3000</div>
+    </div>
+
+    <!-- Install Prompt -->
+    <div id="installPrompt" class="install-prompt">
+        INSTALL APP
+    </div>
+    
+    <!-- Offline Indicator -->
+    <div id="offlineIndicator" class="offline-indicator">
+        OFFLINE MODE
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+    
+    <div class="ui">
+        <div id="menu" class="menu" style="display: none;">
+            <h1 class="title">HARDCORE<br>PIZZA EXPRESS<br>3000</h1>
+            <button class="button" onclick="startGame()">PLAY</button>
+            <button class="button" onclick="showScores()">SCORES</button>
+            <button class="button" onclick="showHelp()">HELP</button>
+        </div>
+        
+        <div id="scoresPage" class="scores-page" style="display: none;">
+            <div class="scores-header">
+                <h2 class="scores-title">SCORES</h2>
+                <button class="button back-btn" onclick="showMenu()">BACK</button>
+            </div>
+            <div class="scores-content">
+                <div id="scoresList" class="scores-list"></div>
+                <div id="avgSurvival" class="avg-survival"></div>
+            </div>
+        </div>
+        
+        <div id="helpPage" class="help-page" style="display: none;">
+            <div class="scores-header">
+                <h2 class="scores-title">HELP</h2>
+                <button class="button back-btn" onclick="showMenu()">BACK</button>
+            </div>
+            <div style="flex: 1; display: flex; justify-content: center; align-items: center; color: #ff0080; text-shadow: 0 0 5px #ff0080;">
+                <p style="text-align: center; line-height: 1.5; font-size: 16px;">
+                    How am I suppose to help a flying space pizza you dumbass ?
+                </p>
+            </div>
+        </div>
+        
+        <div id="timer" class="timer" style="display: none;">60</div>
+        
+        <div id="bestScore" class="best-score" style="display: none;">Best: 0.000s</div>
+        
+        <div id="gameOver" class="game-over" style="display: none;"></div>
+        
+        <div id="detailedScore" class="detailed-score" style="display: none;"></div>
+        
+        <div id="calcGame" class="calc-game" style="display: none;">
+            <div id="calcQuestion" class="calc-question"></div>
+            <div id="calcInput" class="calc-input">_</div>
+            <div id="calcTimer" style="color: #ff0000; margin-bottom: 20px;">5</div>
+            <div class="calc-keypad" id="calcKeypad"></div>
+        </div>
+    </div>
+
+    <script>
+        // PWA Variables
+        let deferredPrompt;
+        let isInstalled = false;
+        
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                console.log('Service Worker registered');
+            }).catch((error) => {
+                console.log('Service Worker registration failed:', error);
+            });
+        }
+        
+        // PWA Install Prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').style.display = 'block';
+        });
+        
+        document.getElementById('installPrompt').addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                        document.getElementById('installPrompt').style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        });
+        
+        // Check if app is installed
+        window.addEventListener('appinstalled', () => {
+            isInstalled = true;
+            document.getElementById('installPrompt').style.display = 'none';
+        });
+        
+        // Online/Offline Status
+        function updateOnlineStatus() {
+            const offlineIndicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                offlineIndicator.style.display = 'none';
+            } else {
+                offlineIndicator.style.display = 'block';
+            }
+        }
+        
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        
+        // Screen Wake Lock (prevent screen from sleeping)
+        let wakeLock = null;
+        
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                console.log('Wake lock failed:', err);
+            }
+        }
+        
+        // Game Variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game state
+        let gameState = 'splash'; // splash, menu, playing, gameOver, calculating
+        let gameTime = 60;
+        let pizza = {};
+        let obstacles = [];
+        let gameStats = []; // Always start empty - scores are only saved locally per device
+        let currentGame = 0;
+        let backgroundOffset = 0;
+        let obstacleSpawnRate = 0.1;
+        let gameOverTimeout = null;
+        
+        // Initialize gameStats - always start with empty array
+        // Only load from localStorage if available (after first game is played)
+        function initializeGameStats() {
+            gameStats = [];
+            try {
+                const savedStats = localStorage.getItem('pizzaStats');
+                if (savedStats) {
+                    gameStats = JSON.parse(savedStats);
+                }
+            } catch (e) {
+                console.log('Could not load saved stats:', e);
+                gameStats = [];
+            }
+        }
+        
+        // Calculation game
+        let calcQuestion = {};
+        let calcAnswer = '';
+        let calcTimeLeft = 5;
+        let calcStartTime = 0;
+        
+        // Defeat words
+        const defeatWords = [
+            "Lost", "Defeated", "Wiped", "Crushed", "Smashed", "Owned", "Pwned", 
+            "Schooled", "Ganked", "Rekt", "Wrecked", "Destroyed", "Annihilated", 
+            "Obliterated", "Decimated", "Eliminated", "KO", "Killed", "Slaughtered", 
+            "Massacred", "Wasted", "Vanquished", "Overwhelmed", "Steamrolled", 
+            "Flattened", "Run Over", "Outmatched", "Outplayed", "Six-shot", 
+            "Executed", "Nuked", "Dominated", "Spanked", "Toasted", "Cooked", 
+            "Fried", "Gutted", "Demolished", "Killed Off", "Popped", "Zapped", 
+            "Vaporized", "Clapped", "Blew it", "Failed", "Messed up", "Screwed up", 
+            "Bombed", "Stalled", "Wiped From Existence", "Erased", "Ceased to exist", 
+            "Blinked out", "Pulverized", "Mangled", "Crippled", "Dismantled", 
+            "Disintegrated", "Reduced to Dust"
+        ];
+        
+        // Touch controls
+        let isDragging = false;
+        let touchOffset = { x: 0, y: 0 };
+        
+        // Initialize splash screen
+        setTimeout(() => {
+            document.getElementById('splashScreen').style.opacity = '0';
+            document.getElementById('splashScreen').style.transition = 'opacity 0.5s';
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.display = 'none';
+                showMenu();
+                updateOnlineStatus();
+                // Initialize game stats after splash
+                initializeGameStats();
+            }, 500);
+        }, 2000);
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resizeCanvas, 100);
+        });
+        resizeCanvas();
+        
+        // Enhanced touch events for mobile
+        canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+        canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+        canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+        canvas.addEventListener('mousedown', handleMouseDown);
+        canvas.addEventListener('mousemove', handleMouseMove);
+        canvas.addEventListener('mouseup', handleMouseUp);
+        
+        // Prevent context menu on long press
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // Click to restart when game over
+        canvas.addEventListener('click', handleGameOverClick);
+        document.addEventListener('touchstart', handleGameOverTouch, { passive: false });
+        
+        function handleTouchStart(e) {
+            e.preventDefault();
+            if (gameState !== 'playing') return;
+            
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = (touch.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (touch.clientY - rect.top) * (canvas.height / rect.height);
+            
+            if (Math.abs(x - pizza.x) < 40 && Math.abs(y - pizza.y) < 40) {
+                isDragging = true;
+                touchOffset.x = x - pizza.x;
+                touchOffset.y = y - pizza.y;
+                requestWakeLock();
+            }
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!isDragging || gameState !== 'playing') return;
+            
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = (touch.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (touch.clientY - rect.top) * (canvas.height / rect.height);
+            
+            pizza.x = x - touchOffset.x;
+            pizza.y = y - touchOffset.y;
+            
+            // Keep pizza in bounds
+            pizza.x = Math.max(20, Math.min(canvas.width - 20, pizza.x));
+            pizza.y = Math.max(20, Math.min(canvas.height - 20, pizza.y));
+        }
+        
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            isDragging = false;
+        }
+        
+        function handleMouseDown(e) {
+            if (gameState !== 'playing') return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            if (Math.abs(x - pizza.x) < 40 && Math.abs(y - pizza.y) < 40) {
+                isDragging = true;
+                touchOffset.x = x - pizza.x;
+                touchOffset.y = y - pizza.y;
+            }
+        }
+        
+        function handleMouseMove(e) {
+            if (!isDragging || gameState !== 'playing') return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            pizza.x = x - touchOffset.x;
+            pizza.y = y - touchOffset.y;
+            
+            pizza.x = Math.max(20, Math.min(canvas.width - 20, pizza.x));
+            pizza.y = Math.max(20, Math.min(canvas.height - 20, pizza.y));
+        }
+        
+        function handleMouseUp(e) {
+            isDragging = false;
+        }
+        
+        function handleGameOverClick(e) {
+            if (gameState === 'gameOver') {
+                e.preventDefault();
+                restartGame();
+            }
+        }
+        
+        function handleGameOverTouch(e) {
+            if (gameState === 'gameOver') {
+                e.preventDefault();
+                restartGame();
+            }
+        }
+        
+        function restartGame() {
+            if (gameOverTimeout) {
+                clearTimeout(gameOverTimeout);
+                gameOverTimeout = null;
+            }
+            
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('detailedScore').style.display = 'none';
+            document.getElementById('calcGame').style.display = 'none';
+            document.getElementById('bestScore').style.display = 'none';
+            
+            startGame();
+        }
+        
+        function startGame() {
+            gameState = 'playing';
+            gameTime = 60;
+            // Pizza starts at center of screen
+            pizza = { 
+                x: canvas.width / 2, 
+                y: canvas.height / 2, 
+                lives: 6, 
+                invulnerable: 0 
+            };
+            obstacles = [];
+            obstacleSpawnRate = 0.02;
+            backgroundOffset = 0;
+            
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('timer').style.display = 'block';
+            document.getElementById('gameOver').style.display = 'none';
+            
+            // Enable screen wake lock during game
+            requestWakeLock();
+            
+            gameLoop();
+        }
+        
+        function showMenu() {
+            if (gameOverTimeout) {
+                clearTimeout(gameOverTimeout);
+                gameOverTimeout = null;
+            }
+            
+            gameState = 'menu';
+            document.getElementById('menu').style.display = 'flex';
+            document.getElementById('scoresPage').style.display = 'none';
+            document.getElementById('helpPage').style.display = 'none';
+            document.getElementById('timer').style.display = 'none';
+            document.getElementById('bestScore').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('detailedScore').style.display = 'none';
+            document.getElementById('calcGame').style.display = 'none';
+            
+            // Release wake lock when not playing
+            if (wakeLock) {
+                wakeLock.release();
+                wakeLock = null;
+            }
+        }
+        
+        function showScores() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('scoresPage').style.display = 'flex';
+            updateScoresDisplay();
+        }
+        
+        function showHelp() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('helpPage').style.display = 'flex';
+        }
+        
+        function updateBestScoreDisplay() {
+            const bestScore = getBestScore();
+            document.getElementById('bestScore').textContent = `Best: ${bestScore.toFixed(3)}s`;
+        }
+        
+        function getBestScore() {
+            if (gameStats.length === 0) return 0;
+            
+            let maxScore = 0;
+            gameStats.forEach(score => {
+                const scoreValue = parseFloat(score.split(' ')[0]);
+                if (scoreValue > maxScore) {
+                    maxScore = scoreValue;
+                }
+            });
+            
+            return maxScore;
+        }
+        
+        function updateScoresDisplay() {
+            const scoresList = document.getElementById('scoresList');
+            const avgSurvival = document.getElementById('avgSurvival');
+            
+            scoresList.innerHTML = '';
+            
+            if (gameStats.length === 0) {
+                scoresList.innerHTML = '<div class="score-item">No games played yet</div>';
+                avgSurvival.innerHTML = '';
+                return;
+            }
+            
+            let maxSurvivalTime = 0;
+            gameStats.forEach(score => {
+                const scoreValue = parseFloat(score.split(' ')[0]);
+                if (scoreValue > maxSurvivalTime) {
+                    maxSurvivalTime = scoreValue;
+                }
+            });
+            
+            gameStats.forEach((score, index) => {
+                const div = document.createElement('div');
+                div.className = 'score-item';
+                
+                const scoreValue = parseFloat(score.split(' ')[0]);
+                
+                if (scoreValue === maxSurvivalTime && scoreValue > 0) {
+                    div.style.color = '#00ff00';
+                    div.style.textShadow = '0 0 5px #00ff00';
+                    div.innerHTML = `Game ${index + 1} : ${score} ⭐`;
+                } else {
+                    div.innerHTML = `Game ${index + 1} : ${score}`;
+                }
+                
+                scoresList.appendChild(div);
+            });
+            
+            const totalSurvival = gameStats.reduce((sum, score) => {
+                const survivalTime = parseFloat(score.split(' ')[0]);
+                return sum + survivalTime;
+            }, 0);
+            
+            const avgPercent = Math.round((totalSurvival / (gameStats.length * 60)) * 100);
+            avgSurvival.innerHTML = `Average Survival: ${avgPercent}%`;
+        }
+        
+        function saveGameStats() {
+            // Only save to localStorage after a game has been completed
+            // This ensures fresh installs start with empty scores
+            try {
+                localStorage.setItem('pizzaStats', JSON.stringify(gameStats));
+            } catch (e) {
+                console.warn('Could not save to localStorage:', e);
+            }
+        }
+        
+        function createObstacle() {
+            const shapes = ['circle', 'triangle', 'square', 'rectangle', 'pentagon', 'hexagon'];
+            const colors = ['#ff0000', '#0000ff', '#00ff00', '#ffff00', '#ff00ff', '#8800ff', '#ff8800', '#00ffff', '#ffffff', '#000000'];
+            
+            // Calculate time-based size reduction
+            const timeElapsed = 60 - gameTime;
+            let baseSize = 6 + Math.random() * 26;
+            
+            // Reduce size by 5 pixels after 30 seconds (smooth transition between 28-32 seconds)
+            if (timeElapsed > 28) {
+                const sizeReduction = Math.min(5, (timeElapsed - 28) / 4 * 5);
+                baseSize = Math.max(3, baseSize - sizeReduction);
+            }
+            
+            const obstacle = {
+                shape: shapes[Math.floor(Math.random() * shapes.length)],
+                color: colors[Math.floor(Math.random() * colors.length)],
+                size: baseSize,
+                x: 0,
+                y: 0,
+                vx: 0,
+                vy: 0,
+                time: 0,
+                trajectory: Math.floor(Math.random() * 20),
+                baseSpeed: 1 + Math.random() * 4,
+                phase: Math.random() * Math.PI * 2,
+                amplitude: 50 + Math.random() * 100,
+                frequency: 0.1 + Math.random() * 0.3,
+                targetX: 0,
+                targetY: 0,
+                visible: true,
+                blinkTimer: 0,
+                directionChangeTimer: 0,
+                trackingTimer: 0,
+                bounceCount: 0,
+                spiralRadius: 0,
+                originalSpeed: 0,
+                groupId: Math.floor(Math.random() * 5),
+                trembleOffset: { x: 0, y: 0 }
+            };
+            
+            const spawnType = Math.floor(Math.random() * 8);
+            switch(spawnType) {
+                case 0:
+                    obstacle.x = Math.random() * canvas.width;
+                    obstacle.y = -obstacle.size - 50;
+                    break;
+                case 1:
+                    obstacle.x = Math.random() * canvas.width;
+                    obstacle.y = canvas.height + obstacle.size + 50;
+                    break;
+                case 2:
+                    obstacle.x = -obstacle.size - 50;
+                    obstacle.y = Math.random() * canvas.height;
+                    break;
+                case 3:
+                    obstacle.x = canvas.width + obstacle.size + 50;
+                    obstacle.y = Math.random() * canvas.height;
+                    break;
+                case 4:
+                    obstacle.x = -obstacle.size - 50;
+                    obstacle.y = -obstacle.size - 50;
+                    break;
+                case 5:
+                    obstacle.x = canvas.width + obstacle.size + 50;
+                    obstacle.y = -obstacle.size - 50;
+                    break;
+                case 6:
+                    obstacle.x = -obstacle.size - 50;
+                    obstacle.y = canvas.height + obstacle.size + 50;
+                    break;
+                case 7:
+                    obstacle.x = canvas.width + obstacle.size + 50;
+                    obstacle.y = canvas.height + obstacle.size + 50;
+                    break;
+            }
+            
+            obstacle.targetX = Math.random() * canvas.width;
+            obstacle.targetY = Math.random() * canvas.height;
+            obstacle.originalSpeed = obstacle.baseSpeed;
+            
+            obstacles.push(obstacle);
+        }
+        
+        function updateObstacles() {
+            obstacles.forEach(obstacle => {
+                obstacle.time += 0.1;
+                obstacle.blinkTimer++;
+                obstacle.directionChangeTimer++;
+                obstacle.trackingTimer++;
+                
+                switch(obstacle.trajectory) {
+                    case 0:
+                        obstacle.vx = Math.sin(obstacle.time * 8) * 6;
+                        obstacle.vy = obstacle.baseSpeed * 2;
+                        break;
+                    case 1:
+                        obstacle.vx = Math.sin(obstacle.time * 1.5) * 3;
+                        obstacle.vy = obstacle.baseSpeed;
+                        break;
+                    case 2:
+                        obstacle.vx = obstacle.baseSpeed * 3;
+                        obstacle.vy = Math.sin(obstacle.time * 2 + obstacle.phase) * 5;
+                        break;
+                    case 3:
+                        obstacle.vx = Math.sin(obstacle.time * 2 + obstacle.phase) * 5;
+                        obstacle.vy = obstacle.baseSpeed * 3;
+                        break;
+                    case 4:
+                        obstacle.spiralRadius += 0.5;
+                        obstacle.vx = Math.cos(obstacle.time * 3) * obstacle.spiralRadius * 0.1 + 2;
+                        obstacle.vy = Math.sin(obstacle.time * 3) * obstacle.spiralRadius * 0.1 + 2;
+                        break;
+                    case 5:
+                        obstacle.visible = Math.floor(obstacle.time * 30) % 120 < 60;
+                        obstacle.vx = obstacle.baseSpeed * 2;
+                        obstacle.vy = obstacle.baseSpeed * 2;
+                        break;
+                    case 6:
+                        obstacle.vx = obstacle.vx || obstacle.baseSpeed * (Math.random() > 0.5 ? 1 : -1) * 3;
+                        obstacle.vy = obstacle.vy || obstacle.baseSpeed * (Math.random() > 0.5 ? 1 : -1) * 3;
+                        if (obstacle.x <= 0 || obstacle.x >= canvas.width) obstacle.vx *= -1;
+                        if (obstacle.y <= 0 || obstacle.y >= canvas.height) obstacle.vy *= -1;
+                        break;
+                    case 7:
+                        if (obstacle.directionChangeTimer % 60 === 0) {
+                            obstacle.vx = (Math.random() - 0.5) * 8;
+                            obstacle.vy = (Math.random() - 0.5) * 8;
+                        }
+                        break;
+                    case 8:
+                        obstacle.baseSpeed += 0.1;
+                        if (obstacle.baseSpeed > 8) obstacle.baseSpeed = 1;
+                        obstacle.vx = obstacle.baseSpeed;
+                        obstacle.vy = obstacle.baseSpeed;
+                        break;
+                    case 9:
+                        obstacle.vx = 3;
+                        obstacle.vy = (Math.floor(obstacle.time * 2) % 2) * 8 - 4;
+                        break;
+                    case 10:
+                        if (Math.floor(obstacle.time * 30) % 90 < 30) {
+                            obstacle.vx = 0;
+                            obstacle.vy = 0;
+                        } else {
+                            obstacle.vx = 8;
+                            obstacle.vy = 8;
+                        }
+                        break;
+                    case 11:
+                        if (obstacle.trackingTimer < 180) {
+                            const dx = pizza.x - obstacle.x;
+                            const dy = pizza.y - obstacle.y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            obstacle.vx = (dx / dist) * 3;
+                            obstacle.vy = (dy / dist) * 3;
+                        } else {
+                            obstacle.vx = obstacle.baseSpeed * 3;
+                            obstacle.vy = obstacle.baseSpeed;
+                        }
+                        break;
+                    case 12:
+                        obstacle.vx = Math.sin(obstacle.time * 6) * 8;
+                        obstacle.vy = obstacle.baseSpeed;
+                        break;
+                    case 13:
+                        if (Math.floor(obstacle.time * 30) % 120 < 60) {
+                            obstacle.vx = 4;
+                            obstacle.vy = 0;
+                        } else {
+                            obstacle.vx = 0;
+                            obstacle.vy = 4;
+                        }
+                        break;
+                    case 14:
+                        obstacle.vx = Math.cos(obstacle.time * 10) * 2 + 3;
+                        obstacle.vy = Math.sin(obstacle.time * 10) * 2 + 3;
+                        break;
+                    case 15:
+                        obstacle.trembleOffset.x = (Math.random() - 0.5) * 10;
+                        obstacle.trembleOffset.y = (Math.random() - 0.5) * 10;
+                        obstacle.vx = obstacle.baseSpeed + obstacle.trembleOffset.x * 0.1;
+                        obstacle.vy = obstacle.baseSpeed + obstacle.trembleOffset.y * 0.1;
+                        break;
+                    case 16:
+                        const groupAngle = obstacle.time * 2 + obstacle.groupId * Math.PI / 2;
+                        obstacle.vx = Math.cos(groupAngle) * 4 + 2;
+                        obstacle.vy = Math.sin(groupAngle) * 4 + 2;
+                        break;
+                    case 17:
+                        obstacle.visible = Math.sin(obstacle.time * 5) > 0;
+                        obstacle.vx = obstacle.baseSpeed * 4;
+                        obstacle.vy = obstacle.baseSpeed * 2;
+                        break;
+                    case 18:
+                        if (Math.random() < 0.05) {
+                            obstacle.vx = (Math.random() - 0.5) * 12;
+                            obstacle.vy = (Math.random() - 0.5) * 12;
+                        }
+                        obstacle.vx += (Math.random() - 0.5) * 0.5;
+                        obstacle.vy += (Math.random() - 0.5) * 0.5;
+                        obstacle.vx *= 0.98;
+                        obstacle.vy *= 0.98;
+                        break;
+                    case 19:
+                        obstacle.vx = Math.sin(obstacle.time * 2) * 4 + 2;
+                        obstacle.vy = Math.sin(obstacle.time * 4) * 3 + 1;
+                        break;
+                }
+                
+                obstacle.x += obstacle.vx + (obstacle.trembleOffset?.x || 0) * 0.1;
+                obstacle.y += obstacle.vy + (obstacle.trembleOffset?.y || 0) * 0.1;
+            });
+            
+            obstacles = obstacles.filter(obstacle => 
+                obstacle.x > -200 && obstacle.x < canvas.width + 200 &&
+                obstacle.y > -200 && obstacle.y < canvas.height + 200
+            );
+        }
+        
+        function checkCollisions() {
+            if (pizza.invulnerable > 0) {
+                pizza.invulnerable--;
+                return;
+            }
+            
+            obstacles.forEach(obstacle => {
+                const dx = pizza.x - obstacle.x;
+                const dy = pizza.y - obstacle.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < 20 + obstacle.size / 2) {
+                    pizza.lives--;
+                    pizza.invulnerable = 12;
+                    
+                    // Haptic feedback on mobile
+                    if (navigator.vibrate) {
+                        navigator.vibrate(100);
+                    }
+                    
+                    if (pizza.lives <= 0) {
+                        endGame(false);
+                    }
+                }
+            });
+        }
+        
+        function endGame(won) {
+            gameState = 'gameOver';
+            document.getElementById('timer').style.display = 'none';
+            document.getElementById('bestScore').style.display = 'none';
+            
+            const survivalTime = 60 - gameTime;
+            const preciseScore = survivalTime.toFixed(3);
+            
+            if (won) {
+                startCalculationGame(survivalTime);
+            } else {
+                const randomWord = defeatWords[Math.floor(Math.random() * defeatWords.length)];
+                document.getElementById('gameOver').textContent = randomWord;
+                document.getElementById('gameOver').style.display = 'block';
+                
+                document.getElementById('detailedScore').textContent = `Score: ${preciseScore}s`;
+                document.getElementById('detailedScore').style.display = 'block';
+                
+                gameStats.push(survivalTime.toString());
+                saveGameStats();
+                
+                gameOverTimeout = setTimeout(() => {
+                    showMenu();
+                }, 3000);
+            }
+        }
+        
+        function startCalculationGame(survivalTime) {
+            gameState = 'calculating';
+            document.getElementById('bestScore').style.display = 'none';
+            
+            const given = Math.floor(Math.random() * (896521 - 531 + 1)) + 531;
+            const price = Math.floor(Math.random() * (485 - 26 + 1)) + 26;
+            const correctAnswer = given - price;
+            
+            calcQuestion = { given, price, correctAnswer, survivalTime };
+            calcAnswer = '';
+            calcTimeLeft = 5;
+            calcStartTime = Date.now();
+            
+            document.getElementById('calcQuestion').textContent = `${given} - ${price} = ?`;
+            document.getElementById('calcInput').textContent = '_';
+            document.getElementById('calcGame').style.display = 'flex';
+            
+            setupCalculationKeypad();
+            startCalculationTimer();
+        }
+        
+        function setupCalculationKeypad() {
+            const keypad = document.getElementById('calcKeypad');
+            keypad.innerHTML = '';
+            
+            const keys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'DEL', 'ENTER'];
+            
+            keys.forEach(key => {
+                const button = document.createElement('button');
+                button.className = 'calc-key';
+                button.textContent = key;
+                button.onclick = () => handleCalcKey(key);
+                keypad.appendChild(button);
+            });
+            
+            setInterval(() => {
+                if (gameState === 'calculating') {
+                    const keys = keypad.children;
+                    for (let i = keys.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        keypad.insertBefore(keys[j], keys[i + 1]);
+                    }
+                }
+            }, 500);
+        }
+        
+        function handleCalcKey(key) {
+            if (key === 'DEL') {
+                calcAnswer = calcAnswer.slice(0, -1);
+            } else if (key === 'ENTER') {
+                checkCalculationAnswer();
+            } else if (calcAnswer.length < 10) {
+                calcAnswer += key;
+            }
+            
+            document.getElementById('calcInput').textContent = calcAnswer || '_';
+        }
+        
+        function startCalculationTimer() {
+            const timer = setInterval(() => {
+                calcTimeLeft--;
+                document.getElementById('calcTimer').textContent = calcTimeLeft;
+                
+                if (calcTimeLeft <= 0) {
+                    clearInterval(timer);
+                    checkCalculationAnswer();
+                }
+            }, 1000);
+        }
+        
+        function checkCalculationAnswer() {
+            document.getElementById('calcGame').style.display = 'none';
+            gameState = 'gameOver';
+            
+            const timeTaken = Math.max(0, 5 - Math.floor((Date.now() - calcStartTime) / 1000));
+            const preciseScore = calcQuestion.survivalTime.toFixed(3);
+            
+            if (parseInt(calcAnswer) === calcQuestion.correctAnswer) {
+                document.getElementById('gameOver').textContent = 'NOT BAD';
+                document.getElementById('gameOver').style.display = 'block';
+                
+                document.getElementById('detailedScore').textContent = `Score: ${preciseScore}s (+${timeTaken}s bonus)`;
+                document.getElementById('detailedScore').style.display = 'block';
+                
+                gameStats.push(`${calcQuestion.survivalTime} (+${timeTaken})`);
+            } else {
+                const randomWord = defeatWords[Math.floor(Math.random() * defeatWords.length)];
+                document.getElementById('gameOver').textContent = randomWord;
+                document.getElementById('gameOver').style.display = 'block';
+                
+                document.getElementById('detailedScore').textContent = `Score: ${preciseScore}s`;
+                document.getElementById('detailedScore').style.display = 'block';
+                
+                gameStats.push(calcQuestion.survivalTime.toString());
+            }
+            
+            saveGameStats();
+            
+            gameOverTimeout = setTimeout(() => {
+                showMenu();
+            }, 3000);
+        }
+        
+        function drawBackground() {
+            backgroundOffset -= 2;
+            
+            ctx.fillStyle = 'rgba(0, 17, 34, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 137 + backgroundOffset) % (canvas.width + 100) - 50;
+                const y = (i * 73) % canvas.height;
+                const size = 1 + (i % 3);
+                
+                ctx.fillStyle = `hsl(${(i * 30) % 360}, 70%, 60%)`;
+                ctx.fillRect(x, y, size, size);
+            }
+        }
+        
+        function drawPizza() {
+            ctx.save();
+            ctx.translate(pizza.x, pizza.y);
+            
+            const isFlashing = pizza.invulnerable > 0 && pizza.invulnerable % 4 < 2;
+            
+            for (let i = 0; i < 6; i++) {
+                if (i < pizza.lives) {
+                    const startAngle = (i / 6) * Math.PI * 2 - Math.PI / 2;
+                    const endAngle = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2;
+                    
+                    ctx.fillStyle = isFlashing ? '#ff4444' : '#DEB887';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, 20, startAngle, endAngle);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.fillStyle = isFlashing ? '#ff0000' : '#C0392B';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, 17, startAngle, endAngle);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.fillStyle = isFlashing ? '#ffff88' : '#F4D03F';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, 14, startAngle, endAngle);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = isFlashing ? '#ff0000' : '#8B4513';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, 20, startAngle, endAngle);
+                    ctx.closePath();
+                    ctx.stroke();
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(startAngle) * 20, Math.sin(startAngle) * 20);
+                    ctx.stroke();
+                    
+                    if (!isFlashing) {
+                        for (let p = 0; p < 2; p++) {
+                            const pepAngle = startAngle + (endAngle - startAngle) * (0.3 + p * 0.4);
+                            const pepDist = 8 + Math.random() * 6;
+                            const pepX = Math.cos(pepAngle) * pepDist;
+                            const pepY = Math.sin(pepAngle) * pepDist;
+                            
+                            ctx.fillStyle = '#8B0000';
+                            ctx.beginPath();
+                            ctx.arc(pepX, pepY, 2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+            
+            if (pizza.lives > 0) {
+                ctx.strokeStyle = isFlashing ? '#ff0000' : '#654321';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, 20, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+        }
+        
+        function drawObstacle(obstacle) {
+            if (!obstacle.visible) return;
+            
+            ctx.save();
+            ctx.translate(obstacle.x, obstacle.y);
+            ctx.rotate(obstacle.time);
+            
+            ctx.fillStyle = obstacle.color;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            
+            ctx.beginPath();
+            
+            switch(obstacle.shape) {
+                case 'circle':
+                    ctx.arc(0, 0, obstacle.size / 2, 0, Math.PI * 2);
+                    break;
+                case 'triangle':
+                    for (let i = 0; i < 3; i++) {
+                        const angle = (i / 3) * Math.PI * 2 - Math.PI / 2;
+                        const x = Math.cos(angle) * obstacle.size / 2;
+                        const y = Math.sin(angle) * obstacle.size / 2;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    break;
+                case 'square':
+                    ctx.rect(-obstacle.size / 2, -obstacle.size / 2, obstacle.size, obstacle.size);
+                    break;
+                case 'rectangle':
+                    ctx.rect(-obstacle.size / 2, -obstacle.size / 3, obstacle.size, obstacle.size * 2 / 3);
+                    break;
+                case 'pentagon':
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
+                        const x = Math.cos(angle) * obstacle.size / 2;
+                        const y = Math.sin(angle) * obstacle.size / 2;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    break;
+                case 'hexagon':
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (i / 6) * Math.PI * 2;
+                        const x = Math.cos(angle) * obstacle.size / 2;
+                        const y = Math.sin(angle) * obstacle.size / 2;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    break;
+            }
+            
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.strokeStyle = obstacle.color;
+            ctx.lineWidth = 2;
+            
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const innerR = obstacle.size / 2;
+                const outerR = obstacle.size / 2 + 12;
+                
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * innerR, Math.sin(angle) * innerR);
+                ctx.lineTo(Math.cos(angle) * outerR, Math.sin(angle) * outerR);
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+        }
+        
+        function gameLoop() {
+            if (gameState !== 'playing') return;
+            
+            gameTime -= 1/60;
+            document.getElementById('timer').textContent = Math.ceil(gameTime);
+            
+            if (gameTime <= 0) {
+                endGame(true);
+                return;
+            }
+            
+            const timeElapsed = 60 - gameTime;
+            
+            // Smooth difficulty progression with calmer start
+            let spawnRate = 0;
+            
+            if (timeElapsed <= 3) {
+                // Very calm start - only a few enemies
+                spawnRate = 0.01 + (timeElapsed / 3) * 0.02;
+            } else if (timeElapsed <= 18) {
+                // Gradual increase from 3s to 18s
+                const progress = (timeElapsed - 3) / 15;
+                spawnRate = 0.03 + progress * 0.07;
+            } else if (timeElapsed <= 30) {
+                // Continued smooth increase until 30s
+                const progress = (timeElapsed - 18) / 12;
+                spawnRate = 0.1 + progress * 0.15;
+            } else if (timeElapsed <= 42) {
+                // Build up to first wave at 42s
+                const progress = (timeElapsed - 30) / 12;
+                spawnRate = 0.25 + progress * 0.35;
+            } else if (timeElapsed <= 45) {
+                // Peak intensity for first wave (42-45s)
+                spawnRate = 0.6 + Math.sin((timeElapsed - 42) * Math.PI / 3) * 0.2;
+            } else if (timeElapsed <= 50) {
+                // Smooth transition to second wave
+                const progress = (timeElapsed - 45) / 5;
+                spawnRate = 0.6 + progress * 0.4;
+            } else {
+                // Final intense period
+                const progress = (timeElapsed - 50) / 10;
+                spawnRate = 1.0 + progress * 0.5;
+            }
+            
+            // Add subtle randomness to make it feel more natural
+            spawnRate *= (0.8 + Math.random() * 0.4);
+            
+            // Spawn obstacles based on calculated rate
+            const baseSpawns = Math.floor(spawnRate);
+            const extraSpawnChance = spawnRate - baseSpawns;
+            
+            // Always spawn the base amount
+            for (let i = 0; i < baseSpawns; i++) {
+                createObstacle();
+            }
+            
+            // Maybe spawn one extra based on probability
+            if (Math.random() < extraSpawnChance) {
+                createObstacle();
+            }
+            
+            // Special wave events (more subtle now)
+            if (timeElapsed > 42 && timeElapsed < 43 && Math.random() < 0.3) {
+                // First wave - spawn 1-2 extra enemies occasionally
+                for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) {
+                    createObstacle();
+                }
+            }
+            
+            if (timeElapsed > 50 && Math.random() < 0.2) {
+                // Final wave - spawn 1-3 extra enemies occasionally
+                for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) {
+                    createObstacle();
+                }
+            }
+            
+            updateObstacles();
+            checkCollisions();
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            
+            obstacles.forEach(drawObstacle);
+            drawPizza();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // PWA Keyboard Support
+        document.addEventListener('keydown', (e) => {
+            if (gameState === 'calculating') {
+                if (e.key >= '0' && e.key <= '9') {
+                    handleCalcKey(e.key);
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    handleCalcKey('DEL');
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleCalcKey('ENTER');
+                }
+            } else if (gameState === 'gameOver' && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                restartGame();
+            }
+        });
+        
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+        
+        // Handle visibility change (app goes to background)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && gameState === 'playing') {
+                // Pause game or show menu when app goes to background
+                showMenu();
+            }
+        });
+        
+    </script>
+</body>
+</html>
